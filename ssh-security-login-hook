@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -u
+
+PYTHON_BIN="/usr/bin/python3"
+ALERT_SCRIPT="/usr/local/lib/ssh-security-email-alert/ssh_security_email_alert.py"
+CONFIG_FILE="/etc/ssh-security-email-alert/config.ini"
+
+if [[ "${PAM_TYPE:-}" != "open_session" ]]; then
+  exit 0
+fi
+
+if [[ "${PAM_SERVICE:-}" != "sshd" ]]; then
+  exit 0
+fi
+
+if [[ -z "${PAM_RHOST:-}" || -z "${PAM_USER:-}" ]]; then
+  exit 0
+fi
+
+# O alerta nunca deve impedir o login.
+if command -v systemd-run >/dev/null 2>&1; then
+  /usr/bin/systemd-run \
+    --quiet \
+    --collect \
+    --no-block \
+    --property=RuntimeMaxSec=45s \
+    "$PYTHON_BIN" \
+    "$ALERT_SCRIPT" \
+    --event-type ssh-login \
+    --ip "$PAM_RHOST" \
+    --username "$PAM_USER" \
+    --config "$CONFIG_FILE" \
+    >/dev/null 2>&1 || true
+else
+  /usr/bin/nohup \
+    "$PYTHON_BIN" \
+    "$ALERT_SCRIPT" \
+    --event-type ssh-login \
+    --ip "$PAM_RHOST" \
+    --username "$PAM_USER" \
+    --config "$CONFIG_FILE" \
+    >/dev/null 2>&1 &
+fi
+
+exit 0

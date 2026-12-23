@@ -1,0 +1,43 @@
+[general]
+server_name = production-server-01
+timezone = America/Sao_Paulo
+subject_prefix = [SSH Security]
+
+[ip2location]
+# O token é enviado no header Authorization: Bearer.
+# Ele não é incluído na URL.
+token = REPLACE_WITH_YOUR_TOKEN
+timeout_seconds = 8
+
+[smtp]
+host = smtp.example.com
+port = 587
+security = starttls
+username = alerts@example.com
+password = REPLACE_WITH_SMTP_PASSWORD
+from_email = alerts@example.com
+from_name = SSH Security Alert
+to_emails = admin@example.com; security@example.com
+timeout_seconds = 15
+
+[ssh_login]
+enabled = true
+
+# true: envia e-mail para todo login SSH bem-sucedido.
+# false: envia apenas para localização divergente ou indisponível.
+alert_all_successful_logins = true
+alert_unknown_location = true
+
+# Uma localização por linha:
+# PAIS|ESTADO_OU_REGIAO|CIDADE
+#
+# Use * como curinga.
+allowed_locations =
+    BR|Paraná|Curitiba
+    BR|Paraná|*
+
+# Redes internas, VPNs e IPs fixos confiáveis.
+trusted_networks =
+    10.0.0.0/8
+    172.16.0.0/12
+    192.168.0.0/16

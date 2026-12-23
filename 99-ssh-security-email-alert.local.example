@@ -1,0 +1,10 @@
+# Exemplo para a jail SSH.
+#
+# Esta configuração preserva a action padrão de bloqueio e acrescenta
+# o envio de e-mail.
+#
+# Revise possíveis actions personalizadas existentes antes de habilitar.
+
+[sshd]
+action = %(action_)s
+         ssh-security-email-alert[name=sshd]
